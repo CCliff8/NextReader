@@ -7,8 +7,9 @@ Read `.md` files as clean rendered pages, edit them with a syntax-highlighted ed
 
 - **Read / Edit / Split views.** Files open in a distraction-free reading view. Switch to the editor, or see both side by side.
 - **Syntax highlighting** for the main languages (Python, SQL, JavaScript, TypeScript, JSON, HTML, CSS, Bash, YAML, Java, C/C++, Go, Rust, Ruby, PHP, and more), both in the editor and in rendered code blocks.
-- **Short code syntax:** type `/python`, your code, then `/end`.
-- **Tabs** with a **+** button, unsaved-changes indicator and save prompts.
+- **Short code syntax:** type `/python`, your code, then `/end`. It is coloured both in the editor and in the preview.
+- **Code without fences is coloured too, in the editor and in Read mode:** SQL (a statement starting with `SELECT`, `WITH`, `INSERT INTO`, `CREATE TABLE`… in UPPERCASE, or a `--` / `/* */` comment, until the next blank line) and Python (a line starting with `import`, `from … import`, `def`, `class` or a decorator, until the next non-indented prose line). Comments are coloured as well.
+- **Tabs** with a **+** button, unsaved-changes indicator and save prompts. Drag tabs to reorder them; double-click (or right-click → Rename, or F2) to rename a file; right-click also offers Reveal in Finder, Copy path and Close other tabs.
 - **Folder sidebar** (appears when you open a folder).
 - **Themes:** System, Light, Dark and a warm **Soft** theme. Reading font, text size, page width and editor options are in **Settings**.
 - Renders GitHub-style tables, task lists, images (including relative paths) and links between `.md` files.
@@ -87,7 +88,6 @@ Built with [Electron](https://www.electronjs.org), [Monaco Editor](https://micro
 
 - Search across all files in a folder
 - Search inside PDFs
-- Colouring of `/lang … /end` blocks inside the editor
 - Intel and Windows builds
 
 ## License

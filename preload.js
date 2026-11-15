@@ -2,6 +2,8 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const on = (ch) => (cb) => ipcRenderer.on(ch, (_, ...a) => cb(...a));
 contextBridge.exposeInMainWorld('api', {
   listDir: (d) => ipcRenderer.invoke('list-dir', d),
+  renameFile: (p, n) => ipcRenderer.invoke('rename-file', p, n),
+  reveal: (p) => ipcRenderer.send('reveal', p),
   readBinary: (p) => ipcRenderer.invoke('read-binary', p),
   readFile: (p) => ipcRenderer.invoke('read-file', p),
   writeFile: (p, c) => ipcRenderer.invoke('write-file', p, c),

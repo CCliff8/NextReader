@@ -1,7 +1,7 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const base = new URL('../node_modules/monaco-editor/min/', location.href).href;
-const LANG_BY_EXT = { md: 'markdown', markdown: 'markdown', mdx: 'markdown', txt: 'plaintext', py: 'python', sql: 'sql',
+const LANG_BY_EXT = { md: 'nextmd', markdown: 'nextmd', mdx: 'nextmd', txt: 'plaintext', py: 'python', sql: 'sql',
   js: 'javascript', mjs: 'javascript', ts: 'typescript', json: 'json', html: 'html', css: 'css', sh: 'shell',
   yml: 'yaml', yaml: 'yaml', java: 'java', c: 'c', cpp: 'cpp', go: 'go', rs: 'rust', rb: 'ruby', php: 'php', xml: 'xml' };
 
@@ -171,17 +171,107 @@ function renderTabs() {
   const box = $('#tabs'); box.innerHTML = '';
   tabs.forEach(t => {
     const d = document.createElement('div');
+    d._tab = t;
     d.className = 'tab' + (t === active ? ' active' : '') + (isDirty(t) ? ' dirty' : '');
     d.innerHTML = '<span class="name"></span><span class="x">✕</span>';
     d.querySelector('.name').textContent = t.name;
-    d.onclick = () => activate(t);
     d.querySelector('.x').onclick = (e) => { e.stopPropagation(); closeTab(t); };
-    d.onauxclick = () => closeTab(t);
+    d.onclick = () => { if (!justDragged) activate(t); };
+    d.onauxclick = (e) => { if (e.button === 1) closeTab(t); };
+    d.ondblclick = (e) => { if (!e.target.closest('.x')) startRename(t, d); };
+    d.oncontextmenu = (e) => { e.preventDefault(); showTabMenu(t, e.clientX, e.clientY); };
+    d.onpointerdown = (e) => startTabDrag(e, d);
     box.appendChild(d);
   });
   $('#st-file').textContent = active ? (active.path || 'Not saved yet') : '';
   document.title = active ? active.name : 'NextReader';
 }
+
+/* ---------- Tab drag to reorder ---------- */
+let justDragged = false;
+function startTabDrag(e, d) {
+  if (e.button !== 0 || e.target.closest('.x, input')) return;
+  const box = $('#tabs'), grab = e.clientX - d.getBoundingClientRect().left, startX = e.clientX;
+  let dragging = false;
+  const move = (ev) => {
+    if (!dragging) {
+      if (Math.abs(ev.clientX - startX) < 5) return;
+      dragging = true; d.classList.add('dragging');
+    }
+    d.style.transform = 'none';
+    const layoutLeft = d.getBoundingClientRect().left;
+    const want = ev.clientX - grab;
+    d.style.transform = `translateX(${want - layoutLeft}px)`;
+    const center = want + d.offsetWidth / 2;
+    const others = [...box.children].filter(c => c !== d);
+    const before = others.find(c => { const r = c.getBoundingClientRect(); return center < r.left + r.width / 2; });
+    if (before ? d.nextSibling !== before : d.nextSibling) box.insertBefore(d, before || null);
+  };
+  const up = () => {
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+    if (!dragging) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 0);
+    const order = [...box.children].map(c => c._tab);
+    tabs.splice(0, tabs.length, ...order);
+    activate(d._tab);   // re-renders the strip
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+}
+
+/* ---------- Rename ---------- */
+function startRename(t, d) {
+  const nameEl = d.querySelector('.name');
+  const input = document.createElement('input');
+  input.className = 'rename'; input.value = t.name; input.spellcheck = false;
+  nameEl.replaceWith(input);
+  input.focus();
+  const dot = t.name.lastIndexOf('.');
+  input.setSelectionRange(0, dot > 0 ? dot : t.name.length);
+  let done = false;
+  const finish = async (commit) => {
+    if (done) return; done = true;
+    const name = input.value.trim();
+    if (commit && name && name !== t.name && !/[\/\\:]/.test(name)) await applyRename(t, name);
+    renderTabs(); if (active && active.kind !== 'pdf') editor.focus();
+  };
+  input.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') finish(true); else if (e.key === 'Escape') finish(false); };
+  input.onblur = () => finish(true);
+  input.onpointerdown = (e) => e.stopPropagation();
+  input.ondblclick = (e) => e.stopPropagation();
+}
+
+async function applyRename(t, name) {
+  if (t.path) {
+    const r = await window.api.renameFile(t.path, name);
+    if (!r) return;               // failed: the main process already told the user why
+    t.path = r.path;
+  }
+  t.name = name;
+  if (t.kind !== 'pdf') monaco.editor.setModelLanguage(t.model, LANG_BY_EXT[name.split('.').pop().toLowerCase()] || 'plaintext');
+  renderPreview();
+}
+const renameActive = () => { const el = [...$('#tabs').children].find(c => c._tab === active); if (el) startRename(active, el); };
+
+/* ---------- Tab context menu ---------- */
+function showTabMenu(t, x, y) {
+  const m = $('#ctx-menu'); m.innerHTML = '';
+  const add = (label, fn, hint) => {
+    const b = document.createElement('button'); b.innerHTML = `${label}${hint ? `<span class="kbd">${hint}</span>` : ''}`;
+    b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b);
+  };
+  const sep = () => m.appendChild(document.createElement('hr'));
+  add('Rename', () => { activate(t); const el = [...$('#tabs').children].find(c => c._tab === t); el && startRename(t, el); });
+  if (t.path) { add('Reveal in Finder', () => window.api.reveal(t.path)); add('Copy path', () => navigator.clipboard.writeText(t.path)); }
+  sep();
+  add('Close', () => closeTab(t), '⌘W');
+  if (tabs.length > 1) add('Close other tabs', async () => { for (const o of tabs.filter(o => o !== t)) await closeTab(o); });
+  m.hidden = false;
+  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + 'px';
+  m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + 'px';
+}
+document.addEventListener('mousedown', (e) => { if (!e.target.closest('#ctx-menu')) $('#ctx-menu').hidden = true; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#ctx-menu').hidden = true; });
+window.addEventListener('blur', () => { $('#ctx-menu').hidden = true; });
 
 function newTab({ path = null, name = 'Untitled.md', content = '', mode, pdf = false } = {}) {
   const ext = (name.split('.').pop() || '').toLowerCase();
@@ -291,6 +381,7 @@ window.MonacoEnvironment = {
 require.config({ paths: { vs: base + 'vs' } });
 require(['vs/editor/editor.main'], (m) => {
   monaco = m;
+  registerNextMd(monaco);
   const common = (bg, fg, ln, line, sel) => ({ 'editor.background': bg, 'editor.foreground': fg, 'editorLineNumber.foreground': ln,
     'editorLineNumber.activeForeground': fg, 'editor.lineHighlightBackground': line, 'editor.lineHighlightBorder': '#00000000',
     'editor.selectionBackground': sel, 'editorGutter.background': bg });
@@ -304,7 +395,8 @@ require(['vs/editor/editor.main'], (m) => {
   editor = monaco.editor.create($('#editor'), {
     automaticLayout: true, minimap: { enabled: false }, fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
     scrollBeyondLastLine: false, padding: { top: 16 }, renderWhitespace: 'selection', smoothScrolling: true,
-    renderLineHighlight: 'line', dropIntoEditor: { enabled: false }, lineNumbersMinChars: 3, folding: false,
+    renderLineHighlight: 'line',
+    unicodeHighlight: { ambiguousCharacters: false, nonBasicASCII: false }, dropIntoEditor: { enabled: false }, lineNumbersMinChars: 3, folding: false,
   });
   editor.onDidChangeCursorPosition(e => { $('#st-pos').textContent = `Ln ${e.position.lineNumber}, Col ${e.position.column}`; });
 
@@ -315,6 +407,7 @@ require(['vs/editor/editor.main'], (m) => {
   api.on('files-opened', openFiles);
   api.on('folder-opened', openFolder);
   api.on('cmd-new', () => newTab());
+  api.on('cmd-rename', renameActive);
   api.on('cmd-save', () => save());
   api.on('cmd-save-as', () => save(active, true));
   api.on('cmd-close-tab', () => active && closeTab(active));

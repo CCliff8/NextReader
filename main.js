@@ -56,6 +56,14 @@ ipcMain.on('open-paths', (_, paths) => {
   if (files.length) send('files-opened', files);
 });
 ipcMain.handle('list-dir', (_, d) => listDir(d));
+ipcMain.handle('rename-file', (_, from, newName) => {
+  const to = path.join(path.dirname(from), newName);
+  if (to === from) return { path: from, name: newName };
+  if (fs.existsSync(to)) { dialog.showErrorBox('Rename failed', `A file named "${newName}" already exists in this folder.`); return null; }
+  try { fs.renameSync(from, to); } catch (e) { dialog.showErrorBox('Rename failed', e.message); return null; }
+  return { path: to, name: newName };
+});
+ipcMain.on('reveal', (_, p) => shell.showItemInFolder(p));
 ipcMain.handle('read-binary', (_, p) => fs.readFileSync(p));
 ipcMain.handle('read-file', (_, p) => readFile(p));
 ipcMain.handle('write-file', (_, p, c) => { fs.writeFileSync(p, c, 'utf8'); return true; });
@@ -90,6 +98,7 @@ function buildMenu() {
       { type: 'separator' },
       item('Save', 'CmdOrCtrl+S', 'cmd-save'),
       item('Save As…', 'CmdOrCtrl+Shift+S', 'cmd-save-as'),
+      item('Rename…', 'F2', 'cmd-rename'),
       item('Close Tab', 'CmdOrCtrl+W', 'cmd-close-tab'),
     ] },
     { role: 'editMenu' },
