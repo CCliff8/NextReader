@@ -12,7 +12,8 @@ Read `.md` files as clean rendered pages, edit them with a syntax-highlighted ed
 - **Folder sidebar** (appears when you open a folder).
 - **Themes:** System, Light, Dark and a warm **Soft** theme. Reading font, text size, page width and editor options are in **Settings**.
 - Renders GitHub-style tables, task lists, images (including relative paths) and links between `.md` files.
-- Opens `.md`, `.markdown` and `.mdx` files from Finder once installed.
+- **PDF reader:** open or drag in a `.pdf` to read it in a tab, with zoom (⌘+ / ⌘-), fit-to-width, a page counter, selectable text and a **Night** mode that inverts the page colours.
+- Opens `.md`, `.markdown`, `.mdx` and `.pdf` files from Finder once installed.
 
 ## Install (macOS, Apple Silicon)
 
@@ -52,7 +53,8 @@ The `.dmg` and the `.app` are created in `dist/`. The build targets the architec
 | Read / Edit / Split | ⌘1 / ⌘2 / ⌘3 |
 | Toggle Read ↔ Edit | ⌘E (or double-click the page) |
 | Toggle sidebar | ⌘B |
-| Find | ⌘F |
+| Find (text files) | ⌘F |
+| Zoom in / out (PDF) | ⌘+ / ⌘- |
 | Settings | ⌘, |
 
 ### Short code syntax
@@ -79,11 +81,12 @@ renderer/        The interface (HTML, CSS, JS) and the /lang … /end converter
 build/           App icon (SVG source, PNG and .icns)
 ```
 
-Built with [Electron](https://www.electronjs.org), [Monaco Editor](https://microsoft.github.io/monaco-editor/), [marked](https://marked.js.org), [highlight.js](https://highlightjs.org) and [DOMPurify](https://github.com/cure53/DOMPurify).
+Built with [Electron](https://www.electronjs.org), [Monaco Editor](https://microsoft.github.io/monaco-editor/), [marked](https://marked.js.org), [highlight.js](https://highlightjs.org), [pdf.js](https://mozilla.github.io/pdf.js/) and [DOMPurify](https://github.com/cure53/DOMPurify).
 
 ## Roadmap
 
 - Search across all files in a folder
+- Search inside PDFs
 - Colouring of `/lang … /end` blocks inside the editor
 - Intel and Windows builds
 

@@ -7,7 +7,7 @@ const LANG_BY_EXT = { md: 'markdown', markdown: 'markdown', mdx: 'markdown', txt
 
 /* ---------- Settings ---------- */
 const DEFAULTS = { theme: 'system', readFont: 'sans', readSize: 16, readWidth: 760, editorSize: 14,
-  wordWrap: true, lineNumbers: true, defaultMode: 'read' };
+  wordWrap: true, lineNumbers: true, defaultMode: 'read', pdfInvert: false };
 let settings = { ...DEFAULTS };
 try { settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('nr-settings') || '{}') }; } catch {}
 const persist = () => { try { localStorage.setItem('nr-settings', JSON.stringify(settings)); } catch {} };
@@ -53,6 +53,7 @@ function applySettings() {
       lineNumbers: settings.lineNumbers ? 'on' : 'off' });
   }
   renderThemeMenu(); syncSettingsUI();
+  if (active && active.kind === 'pdf') showPdf(active);
 }
 darkMQ.addEventListener('change', applySettings);
 const setSetting = (k, v) => { settings[k] = v; persist(); applySettings(); };
@@ -151,6 +152,8 @@ $('#preview').addEventListener('dblclick', () => setMode('edit'));
 /* ---------- View modes ---------- */
 function setMode(m) {
   if (!active) return;
+  document.body.classList.toggle('kind-pdf', active.kind === 'pdf');
+  if (active.kind === 'pdf') { showPdf(active); return; }
   active.mode = m;
   document.body.classList.remove('mode-read', 'mode-edit', 'mode-split');
   document.body.classList.add('mode-' + m);
@@ -159,10 +162,10 @@ function setMode(m) {
   if (m !== 'read') { editor.layout(); editor.focus(); }
 }
 $$('#seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
-const toggleMode = () => setMode(active.mode === 'read' ? 'edit' : 'read');
+const toggleMode = () => active.kind !== 'pdf' && setMode(active.mode === 'read' ? 'edit' : 'read');
 
 /* ---------- Tabs ---------- */
-const isDirty = (t) => t.model.getAlternativeVersionId() !== t.savedVersion;
+const isDirty = (t) => t.kind !== 'pdf' && t.model.getAlternativeVersionId() !== t.savedVersion;
 
 function renderTabs() {
   const box = $('#tabs'); box.innerHTML = '';
@@ -180,11 +183,11 @@ function renderTabs() {
   document.title = active ? active.name : 'NextReader';
 }
 
-function newTab({ path = null, name = 'Untitled.md', content = '', mode } = {}) {
+function newTab({ path = null, name = 'Untitled.md', content = '', mode, pdf = false } = {}) {
   const ext = (name.split('.').pop() || '').toLowerCase();
   const model = monaco.editor.createModel(content, LANG_BY_EXT[ext] || 'plaintext');
   const welcome = !path && !content;
-  const t = { path, name, model, welcome, savedVersion: model.getAlternativeVersionId(), mode: mode || (welcome ? 'read' : path ? settings.defaultMode : 'edit') };
+  const t = { path, name, model, welcome, kind: pdf ? 'pdf' : 'text', savedVersion: model.getAlternativeVersionId(), mode: pdf ? 'read' : mode || (welcome ? 'read' : path ? settings.defaultMode : 'edit') };
   model.onDidChangeContent(() => { renderTabs(); if (t === active) schedulePreview(); });
   tabs.push(t); activate(t); return t;
 }
@@ -200,12 +203,12 @@ async function closeTab(t) {
     if (r === 'cancel') return;
     if (r === 'save' && !(await save(t))) return;
   }
-  const i = tabs.indexOf(t); tabs.splice(i, 1); t.model.dispose();
+  const i = tabs.indexOf(t); tabs.splice(i, 1); t.model.dispose(); if (t.kind === 'pdf') destroyPdf(t);
   if (!tabs.length) newTab(); else if (t === active) activate(tabs[Math.min(i, tabs.length - 1)]); else renderTabs();
 }
 
 async function save(t = active, as = false) {
-  if (!t) return false;
+  if (!t || t.kind === 'pdf') return false;   // never overwrite a PDF
   if (t.path && !as) await window.api.writeFile(t.path, t.model.getValue());
   else {
     const r = await window.api.saveAs(t.name, t.model.getValue()); if (!r) return false;
@@ -270,6 +273,7 @@ window.addEventListener('drop', onDrag(async (e) => {
   await Promise.all(dropped.map(async (f) => {
     const path = window.api.pathFor(f);
     if (!path) return;
+    if (/\.pdf$/i.test(f.name)) { files.push({ path, name: f.name, content: '', pdf: true }); return; }
     try {
       const content = await f.text();
       if (!content.includes('\u0000')) files.push({ path, name: f.name, content });
@@ -318,5 +322,6 @@ require(['vs/editor/editor.main'], (m) => {
   api.on('cmd-toggle-mode', toggleMode);
   api.on('cmd-sidebar', toggleSidebar);
   api.on('cmd-settings', openSettings);
-  api.on('cmd-find', () => { if (active.mode === 'read') setMode('edit'); editor.focus(); editor.getAction('actions.find').run(); });
+  api.on('cmd-zoom', (d) => pdfZoom(d));
+  api.on('cmd-find', () => { if (active.kind === 'pdf') return; if (active.mode === 'read') setMode('edit'); editor.focus(); editor.getAction('actions.find').run(); });
 });

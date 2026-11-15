@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>NextReader</title>
+  <link rel="stylesheet" href="../node_modules/pdfjs-dist/web/pdf_viewer.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="mode-read no-sidebar">
@@ -33,6 +34,19 @@
   <div id="main">
     <aside id="sidebar"><div id="side-head">Folder</div><div id="tree"><p class="hint">Press ⇧⌘O to open a folder</p></div></aside>
     <section id="editor-pane"><div id="editor"></div></section>
+    <section id="pdf-pane">
+      <div id="pdf-bar">
+        <button id="pdf-out" class="icon-btn" title="Zoom out (⌘-)"><svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg></button>
+        <span id="pdf-zoom">100%</span>
+        <button id="pdf-in" class="icon-btn" title="Zoom in (⌘+)"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+        <button id="pdf-fit" title="Fit to width">Fit width</button>
+        <span class="sep"></span>
+        <span id="pdf-page">–</span>
+        <span class="sep"></span>
+        <button id="pdf-invert" title="Invert page colours for night reading">Night</button>
+      </div>
+      <div id="pdf-scroll"></div>
+    </section>
     <section id="preview-pane"><article id="preview" class="markdown-body"></article></section>
   </div>
   <footer id="status"><span id="st-file"></span><span id="st-pos"></span></footer>
@@ -72,6 +86,8 @@
   <script src="../node_modules/@highlightjs/cdn-assets/highlight.min.js"></script>
   <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
   <script src="shortcuts.js"></script>
+  <script src="../node_modules/pdfjs-dist/build/pdf.min.js"></script>
   <script src="app.js"></script>
+  <script src="pdf.js"></script>
 </body>
 </html>

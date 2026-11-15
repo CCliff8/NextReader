@@ -18,12 +18,15 @@ function createWindow() {
 }
 
 const send = (ch, ...a) => win && win.webContents.send(ch, ...a);
-const readFile = (p) => ({ path: p, name: path.basename(p), content: fs.readFileSync(p, 'utf8') });
+const isPdf = (p) => /\.pdf$/i.test(p);
+const readFile = (p) => isPdf(p)
+  ? { path: p, name: path.basename(p), pdf: true, content: '' }   // PDFs are loaded as bytes by the renderer
+  : { path: p, name: path.basename(p), content: fs.readFileSync(p, 'utf8') };
 
 async function openFiles() {
   const r = await dialog.showOpenDialog(win, {
     properties: ['openFile', 'multiSelections'],
-    filters: [{ name: 'Text & Markdown', extensions: ['md', 'markdown', 'mdx', 'txt'] }, { name: 'All files', extensions: ['*'] }]
+    filters: [{ name: 'Markdown, text & PDF', extensions: ['md', 'markdown', 'mdx', 'txt', 'pdf'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (!r.canceled) send('files-opened', r.filePaths.map(readFile));
 }
@@ -37,7 +40,7 @@ function listDir(dir) {
   return fs.readdirSync(dir, { withFileTypes: true })
     .filter(e => !e.name.startsWith('.') && e.name !== 'node_modules')
     .map(e => ({ name: e.name, path: path.join(dir, e.name), dir: e.isDirectory() }))
-    .filter(e => e.dir || /\.(md|markdown|mdx|txt)$/i.test(e.name))
+    .filter(e => e.dir || /\.(md|markdown|mdx|txt|pdf)$/i.test(e.name))
     .sort((a, b) => (b.dir - a.dir) || a.name.localeCompare(b.name));
 }
 
@@ -53,6 +56,7 @@ ipcMain.on('open-paths', (_, paths) => {
   if (files.length) send('files-opened', files);
 });
 ipcMain.handle('list-dir', (_, d) => listDir(d));
+ipcMain.handle('read-binary', (_, p) => fs.readFileSync(p));
 ipcMain.handle('read-file', (_, p) => readFile(p));
 ipcMain.handle('write-file', (_, p, c) => { fs.writeFileSync(p, c, 'utf8'); return true; });
 ipcMain.handle('save-as', async (_, suggested, content) => {
@@ -97,6 +101,8 @@ function buildMenu() {
       { type: 'separator' },
       item('Toggle Sidebar', 'CmdOrCtrl+B', 'cmd-sidebar'),
       item('Find', 'CmdOrCtrl+F', 'cmd-find'),
+      { label: 'Zoom In (PDF)', accelerator: 'CmdOrCtrl+Plus', click: () => send('cmd-zoom', 1) },
+      { label: 'Zoom Out (PDF)', accelerator: 'CmdOrCtrl+-', click: () => send('cmd-zoom', -1) },
       { type: 'separator' },
       { role: 'toggleDevTools' }, { role: 'togglefullscreen' },
     ] },
