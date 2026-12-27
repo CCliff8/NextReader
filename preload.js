@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('api', {
   readBinary: (p) => ipcRenderer.invoke('read-binary', p),
   readFile: (p) => ipcRenderer.invoke('read-file', p),
   writeFile: (p, c) => ipcRenderer.invoke('write-file', p, c),
+  saveImage: (p, t, b) => ipcRenderer.invoke('save-image', p, t, b),
   saveAs: (n, c) => ipcRenderer.invoke('save-as', n, c),
   confirmDiscard: (n) => ipcRenderer.invoke('confirm-discard', n),
   pathFor: (file) => webUtils.getPathForFile(file),

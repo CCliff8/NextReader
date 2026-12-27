@@ -13,6 +13,12 @@ function createWindow() {
   });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.webContents.on('context-menu', (_, p) => {
+    if (p.mediaType !== 'image' || !p.hasImageContents) return;
+    Menu.buildFromTemplate([
+      { label: 'Copy Image', click: () => win.webContents.copyImageAt(p.x, p.y) },
+    ]).popup({ window: win });
+  });
   win.loadFile('renderer/index.html');
   win.on('closed', () => { win = null; });
 }
@@ -67,6 +73,16 @@ ipcMain.on('reveal', (_, p) => shell.showItemInFolder(p));
 ipcMain.handle('read-binary', (_, p) => fs.readFileSync(p));
 ipcMain.handle('read-file', (_, p) => readFile(p));
 ipcMain.handle('write-file', (_, p, c) => { fs.writeFileSync(p, c, 'utf8'); return true; });
+ipcMain.handle('save-image', (_, docPath, type, bytes) => {
+  const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' }[type];
+  if (!ext) return null;
+  const rel = `images/image-${Date.now()}.${ext}`;
+  try {
+    fs.mkdirSync(path.join(path.dirname(docPath), 'images'), { recursive: true });
+    fs.writeFileSync(path.join(path.dirname(docPath), rel), bytes, { flag: 'wx' });
+  } catch (e) { dialog.showErrorBox('Could not paste image', e.message); return null; }
+  return rel;
+});
 ipcMain.handle('save-as', async (_, suggested, content) => {
   const r = await dialog.showSaveDialog(win, { defaultPath: suggested });
   if (r.canceled) return null;

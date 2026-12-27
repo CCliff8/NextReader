@@ -13,6 +13,7 @@ Read `.md` files as clean rendered pages, edit them with a syntax-highlighted ed
 - **Folder sidebar** (appears when you open a folder).
 - **Themes:** System, Light, Dark and a warm **Soft** theme. Reading font, text size, page width and editor options are in **Settings**.
 - Renders GitHub-style tables, task lists, images (including relative paths) and links between `.md` files.
+- **Images in and out:** paste an image (⌘V) into the editor and it is saved in an `images/` folder next to the document and linked in the text; an untitled document is saved first. Right-click an image in the reader to **Copy Image**.
 - **PDF reader:** open or drag in a `.pdf` to read it in a tab, with zoom (⌘+ / ⌘-), fit-to-width, a page counter, selectable text and a **Night** mode that inverts the page colours.
 - Opens `.md`, `.markdown`, `.mdx` and `.pdf` files from Finder once installed.
 
@@ -56,6 +57,7 @@ The `.dmg` and the `.app` are created in `dist/`. The build targets the architec
 | Toggle sidebar | ⌘B |
 | Find (text files) | ⌘F |
 | Zoom in / out (PDF) | ⌘+ / ⌘- |
+| Paste an image into the document | ⌘V (in the editor) |
 | Settings | ⌘, |
 
 ### Short code syntax

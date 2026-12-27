@@ -308,6 +308,23 @@ async function save(t = active, as = false) {
   t.savedVersion = t.model.getAlternativeVersionId(); renderTabs(); return true;
 }
 
+// Pasting an image into the editor: save it in images/ next to the document and link it.
+async function pasteImage(t, file) {
+  if (!t.path && !(await save(t))) return;   // an untitled document needs a folder first
+  const rel = await window.api.saveImage(t.path, file.type, new Uint8Array(await file.arrayBuffer()));
+  if (!rel || t !== active) return;
+  editor.executeEdits('paste-image', [{ range: editor.getSelection(), text: `![](${rel})`, forceMoveMarkers: true }]);
+  editor.pushUndoStop();
+  editor.focus();
+}
+document.addEventListener('paste', (e) => {
+  if (!editor || !editor.hasTextFocus() || e.clipboardData.types.includes('text/plain')) return;
+  const item = [...e.clipboardData.items].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  if (!item) return;
+  e.preventDefault(); e.stopPropagation();
+  pasteImage(active, item.getAsFile());
+}, true);
+
 function openFiles(files) {
   files.forEach(f => {
     const ex = tabs.find(t => t.path === f.path);
