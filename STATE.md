@@ -1,23 +1,30 @@
 # Project state
-Last updated: 2026-12-30, Claude (built from README, git history and journal, not from past chats)
+Last updated: 2026-12-30, Claude (from the project's chat history, README and git log)
 
 ## What it is
-Fast Markdown reader and editor for macOS (Electron, Monaco), with a PDF reader.
+Fast Markdown reader and editor for macOS (Electron, Monaco), with a PDF reader, in the spirit of Notepad++. Public repo.
+
+## How the owner wants to work here
+- Wants an installable app that just works; behaviour modelled on Chrome tabs and shortcuts.
+- Push to GitHub when a change is confirmed or asked for.
+- No personal data in the public repo; commits use the GitHub noreply address.
 
 ## Decisions (and why)
-- Short `/python ... /end` syntax for code blocks.
-- The app is unsigned.
+- `/python ... /end` short syntax so code is easy to write.
+- Unfenced SQL and Python are highlighted too, because plain text in notes was not coloured.
+- Ambiguous-character boxes disabled: typographic apostrophes were highlighted.
+- The app is unsigned (right-click, Open on first launch).
 
 ## Done and working
-- Read/Edit/Split views, tabs, folder sidebar, themes, PDF reader.
-- Image paste in the editor and Copy Image in the reader (2026-12-27).
-- Tab row shrinks and scrolls when full (not yet confirmed by the user).
-- ⌘T opens a new tab, like ⌘N.
-- Closing the last tab closes the window and quits, after the usual save prompt.
+- Read/Edit/Split views, light, dark and soft themes, folder sidebar, welcome page on new tabs.
+- PDF reader, drag-and-drop opening, tab rename and reorder, image paste and Copy Image.
+- Tab row shrinks and scrolls; Cmd+T and Cmd+N new tab; Cmd+W closes, closing the last tab quits (commit b7b39cc).
 
 ## In progress / known problems
-- Quitting the app discards unsaved tabs without warning (no drafts).
+- Quitting the app discards unsaved tabs without warning (no autosave or drafts).
+- The latest build has not been confirmed by the owner (tab bar, Cmd+T).
+- Install: `npm run dist`, then the dmg in `dist/`; the copy in /Applications does not update by itself.
 - No automated tests.
 
 ## Next step
-User installs the new build from `dist/`, tries the tab row, ⌘T and ⌘W on the last tab.
+Owner installs the new build and tries the tab row, Cmd+T and Cmd+W.
