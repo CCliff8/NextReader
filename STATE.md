@@ -11,10 +11,13 @@ Fast Markdown reader and editor for macOS (Electron, Monaco), with a PDF reader.
 ## Done and working
 - Read/Edit/Split views, tabs, folder sidebar, themes, PDF reader.
 - Image paste in the editor and Copy Image in the reader (2026-12-27).
+- Tab row shrinks and scrolls when full (not yet confirmed by the user).
+- ⌘T opens a new tab, like ⌘N.
+- Closing the last tab closes the window and quits, after the usual save prompt.
 
 ## In progress / known problems
-- On 2026-12-30 there are uncommitted edits in `renderer/app.js` and `renderer/style.css` from another session.
+- Quitting the app discards unsaved tabs without warning (no drafts).
 - No automated tests.
 
 ## Next step
-Finish and commit the current renderer edits.
+User installs the new build from `dist/`, tries the tab row, ⌘T and ⌘W on the last tab.

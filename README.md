@@ -49,9 +49,9 @@ The `.dmg` and the `.app` are created in `dist/`. The build targets the architec
 | Action | Shortcut |
 | --- | --- |
 | Open file / folder | ⌘O / ⇧⌘O |
-| New tab | ⌘N or the **+** button |
+| New tab | ⌘T, ⌘N or the **+** button |
 | Save / Save As | ⌘S / ⇧⌘S |
-| Close tab | ⌘W |
+| Close tab (closing the last one closes the app) | ⌘W |
 | Read / Edit / Split | ⌘1 / ⌘2 / ⌘3 |
 | Toggle Read ↔ Edit | ⌘E (or double-click the page) |
 | Toggle sidebar | ⌘B |

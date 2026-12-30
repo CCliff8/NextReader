@@ -167,8 +167,15 @@ const toggleMode = () => active.kind !== 'pdf' && setMode(active.mode === 'read'
 /* ---------- Tabs ---------- */
 const isDirty = (t) => t.kind !== 'pdf' && t.model.getAlternativeVersionId() !== t.savedVersion;
 
+// With more tabs than fit, keep the active one visible and let a mouse wheel scroll the row.
+const showActiveTab = () => $('#tabs .tab.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+window.addEventListener('resize', showActiveTab);
+$('#tabs').addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) $('#tabs').scrollLeft += e.deltaY;
+}, { passive: true });
+
 function renderTabs() {
-  const box = $('#tabs'); box.innerHTML = '';
+  const box = $('#tabs'), scroll = box.scrollLeft; box.innerHTML = '';
   tabs.forEach(t => {
     const d = document.createElement('div');
     d._tab = t;
@@ -183,6 +190,7 @@ function renderTabs() {
     d.onpointerdown = (e) => startTabDrag(e, d);
     box.appendChild(d);
   });
+  box.scrollLeft = scroll; showActiveTab();
   $('#st-file').textContent = active ? (active.path || 'Not saved yet') : '';
   document.title = active ? active.name : 'NextReader';
 }
@@ -294,7 +302,7 @@ async function closeTab(t) {
     if (r === 'save' && !(await save(t))) return;
   }
   const i = tabs.indexOf(t); tabs.splice(i, 1); t.model.dispose(); if (t.kind === 'pdf') destroyPdf(t);
-  if (!tabs.length) newTab(); else if (t === active) activate(tabs[Math.min(i, tabs.length - 1)]); else renderTabs();
+  if (!tabs.length) window.close(); else if (t === active) activate(tabs[Math.min(i, tabs.length - 1)]); else renderTabs();
 }
 
 async function save(t = active, as = false) {

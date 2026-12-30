@@ -109,6 +109,7 @@ function buildMenu() {
     ] },
     { label: 'File', submenu: [
       item('New', 'CmdOrCtrl+N', 'cmd-new'),
+      item('New Tab', 'CmdOrCtrl+T', 'cmd-new'),
       { label: 'Open…', accelerator: 'CmdOrCtrl+O', click: openFiles },
       { label: 'Open Folder…', accelerator: 'CmdOrCtrl+Shift+O', click: openFolder },
       { type: 'separator' },
