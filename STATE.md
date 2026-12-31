@@ -1,5 +1,5 @@
 # Project state
-Last updated: 2026-12-30, Claude (from the project's chat history, README and git log)
+Last updated: 2026-12-31, Claude (checked against the repo, git log and the installed app)
 
 ## What it is
 Fast Markdown reader and editor for macOS (Electron, Monaco), with a PDF reader, in the spirit of Notepad++. Public repo.
@@ -22,9 +22,10 @@ Fast Markdown reader and editor for macOS (Electron, Monaco), with a PDF reader,
 
 ## In progress / known problems
 - Quitting the app discards unsaved tabs without warning (no autosave or drafts).
-- The latest build has not been confirmed by the owner (tab bar, Cmd+T).
+- The installed app in /Applications contains the tab bar change (checked 2026-12-31), but the owner has not confirmed that it, Cmd+T or Cmd+W on the last tab behave well.
 - Install: `npm run dist`, then the dmg in `dist/`; the copy in /Applications does not update by itself.
-- No automated tests.
+- No automated tests. Syntax check and lint (see `AGENTS.md`) pass on 2026-12-31.
+- No `specs/` or `BACKLOG.md` yet; no unfinished code.
 
 ## Next step
-Owner installs the new build and tries the tab row, Cmd+T and Cmd+W.
+Ask the owner whether the tab row, Cmd+T and Cmd+W on the last tab work in the installed app.
